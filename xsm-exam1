@@ -1,0 +1,47 @@
+#!/bin/bash
+
+CREATED_FILES=()
+cleanup() {
+    for f in "${CREATED_FILES[@]}"; do
+        if [ -f "$f" ]; then
+            rm -f "$f"
+            echo "Cleaned up: $f"
+        fi
+    done
+}
+trap cleanup EXIT
+
+if [ $# -ne 1 ]; then
+    echo "Error: Exactly one argument is required."
+    echo "Usage: $0 <positive integer>"
+    exit 1
+fi
+
+n="$1"
+if ! [[ "$n" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Error: Argument must be a positive integer, you entered: $n"
+    exit 1
+fi
+
+echo "xieshuimiao will create $n files"
+cd "$HOME/xsmgit" || { echo "Error: Failed to change to xsmgit directory"; exit 1; }
+
+FRUIT="mango"
+
+for i in $(seq 1 "$n"); do
+    fname="${FRUIT}-${i}.MP3"
+    if [ -f "$fname" ]; then
+        echo "File already exists, skipping: $fname"
+    else
+        touch "$fname"
+        CREATED_FILES+=("$(pwd)/$fname")
+        echo "Created: $fname"
+    fi
+done
+
+T2=$(date "+%Y-%-m-%-d %H:%M")
+echo ""
+echo "xieshuimiao fin"
+echo "List of newly created files:"
+ls -1 "${FRUIT}"-*.MP3 2>/dev/null
+echo "Current time T2 = $T2"
