@@ -1,0 +1,89 @@
+#!/bin/bash
+
+clear
+
+# 学号校验函数
+validate_student_id() {
+    local sid="$1"
+    if [ -z "$sid" ]; then
+        echo "学号不能为空。"
+        return 1
+    fi
+    if ! [[ "$sid" =~ ^[A-Za-z0-9]+$ ]]; then
+        echo "学号只能由字母和数字组成。"
+        return 1
+    fi
+    local len=${#sid}
+    if [ "$len" -lt 8 ] || [ "$len" -gt 20 ]; then
+        echo "学号长度不合理（应在8-20位之间）。"
+        return 1
+    fi
+    local digits
+    digits=$(echo "$sid" | tr -cd '0-9' | wc -c)
+    if [ "$digits" -lt 4 ]; then
+        echo "学号中数字位数不足。"
+        return 1
+    fi
+    return 0
+}
+
+# 纯英文专业名校验函数
+validate_major() {
+    local major="$1"
+    if [ -z "$major" ]; then
+        echo "专业名不能为空。"
+        return 1
+    fi
+    if ! [[ "$major" =~ ^[A-Za-z]+$ ]]; then
+        echo "专业名只能由英文字母组成。"
+        return 1
+    fi
+    return 0
+}
+
+# 循环输入学号
+student_id=""
+while true; do
+    read -r -p "请输入学号（输入 q 退出）: " student_id
+    if [ "$student_id" = "q" ] || [ "$student_id" = "Q" ]; then
+        echo "用户选择退出。"
+        exit 0
+    fi
+    if validate_student_id "$student_id"; then
+        echo "学号校验通过: $student_id"
+        break
+    fi
+    echo "请重新输入。"
+done
+
+# 循环输入专业名称
+major=""
+while true; do
+    read -r -p "请输入专业名（英文单词，输入 q 退出）: " major
+    if [ "$major" = "q" ] || [ "$major" = "Q" ]; then
+        echo "用户选择退出。"
+        exit 0
+    fi
+    if validate_major "$major"; then
+        echo "专业名校验通过: $major"
+        break
+    fi
+    echo "请重新输入。"
+done
+
+# 判断系统用户是否存在，输出创建用户命令
+if id "$student_id" &>/dev/null; then
+    echo "用户 $student_id 已存在。"
+else
+    echo "用户 $student_id 不存在。"
+    echo "以下是创建用户的命令："
+    echo ""
+    echo "  sudo groupadd $major"
+    echo "  sudo useradd -g $major $student_id"
+    echo ""
+fi
+
+T3=$(date "+%Y-%-m-%-d %H:%M")
+echo "当前时间 T3 = $T3"
+read -r -n 1 -s -p "按任意键结束脚本..."
+echo
